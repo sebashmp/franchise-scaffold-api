@@ -1,0 +1,11 @@
+.gradle/
+build/
+*/build/
+**/build/
+build-cache/
+.git/
+.github/
+.idea/
+*.iml
+*.md
+.env
