@@ -24,9 +24,8 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.reactive.function.server.RouterFunction;
+import org.springframework.web.reactive.function.server.RouterFunctions;
 import org.springframework.web.reactive.function.server.ServerResponse;
-
-import static org.springdoc.webflux.core.fn.SpringdocRouteBuilder.route;
 
 @Configuration
 @OpenAPIDefinition(info = @Info(
@@ -157,21 +156,20 @@ public class RouterRest {
     public RouterFunction<ServerResponse> routerFunction(FranchiseHandler franchiseHandler,
                                                          BranchHandler branchHandler,
                                                          ProductHandler productHandler) {
-        return route()
+        return RouterFunctions.route()
                 .path("/api/v1", builder -> builder
-                                .path("/franchises", fb -> fb
-                                        .POST("", franchiseHandler::createFranchise)
-                                        .GET("/{franchiseId}/top-products", franchiseHandler::getTopStockProducts)
-                                        .PATCH("/{franchiseId}", franchiseHandler::updateFranchiseName)
-                                        .POST("/{franchiseId}/branches", branchHandler::addBranch))
-                                .path("/branches", bb -> bb
-                                        .POST("/{branchId}/products", productHandler::addProduct)
-                                        .DELETE("/{branchId}/products/{productId}", productHandler::removeProduct)
-                                        .PATCH("/{branchId}", branchHandler::updateBranchName))
-                                .path("/products", pb -> pb
-                                        .PATCH("/{productId}/stock", productHandler::updateProductStock)
-                                        .PATCH("/{productId}", productHandler::updateProductName)),
-                        ops -> {})
+                        .path("/franchises", fb -> fb
+                                .POST("", franchiseHandler::createFranchise)
+                                .GET("/{franchiseId}/top-products", franchiseHandler::getTopStockProducts)
+                                .PATCH("/{franchiseId}", franchiseHandler::updateFranchiseName)
+                                .POST("/{franchiseId}/branches", branchHandler::addBranch))
+                        .path("/branches", bb -> bb
+                                .POST("/{branchId}/products", productHandler::addProduct)
+                                .DELETE("/{branchId}/products/{productId}", productHandler::removeProduct)
+                                .PATCH("/{branchId}", branchHandler::updateBranchName))
+                        .path("/products", pb -> pb
+                                .PATCH("/{productId}/stock", productHandler::updateProductStock)
+                                .PATCH("/{productId}", productHandler::updateProductName)))
                 .build();
     }
 }
