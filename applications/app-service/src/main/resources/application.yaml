@@ -1,0 +1,78 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: "franchise-api"
+  devtools:
+    add-properties: false
+
+aws:
+  dynamodb:
+    region: "${AWS_REGION:us-east-1}"
+    endpoint: "${DYNAMODB_ENDPOINT:}"
+    tables:
+      franchises: franchises
+      branches: branches
+      products: products
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "health,prometheus"
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  health:
+    circuitbreakers:
+      enabled: true
+    diskspace:
+      enabled: false
+    ping:
+      enabled: false
+    refresh:
+      enabled: false
+  tracing:
+    sampling:
+      probability: 1.0
+
+logging:
+  level:
+    co.com.bancolombia: DEBUG
+
+cors:
+  allowed-origins: "http://localhost:4200,http://localhost:8080"
+
+springdoc:
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui.html
+  api-docs:
+    enabled: true
+    path: /v3/api-docs
+  webjars:
+    prefix: /webjars
+
+resilience4j:
+  circuitbreaker:
+    circuit-breaker-aspect-order: 1
+    configs:
+      default:
+        register-health-indicator: true
+    instances:
+      dynamodb:
+        base-config: default
+        failure-rate-threshold: "${SCAFFOLD_FAILURE_RATE_THRESHOLD:50}"
+        slow-call-rate-threshold: "${SCAFFOLD_SLOW_CALL_RATE_THRESHOLD:50}"
+        slow-call-duration-threshold: "${SCAFFOLD_SLOW_CALL_DURATION_THRESHOLD:2s}"
+        sliding-window-type: "${SCAFFOLD_SLIDING_WINDOW_TYPE:COUNT_BASED}"
+        sliding-window-size: "${SCAFFOLD_SLIDING_WINDOW_SIZE:5}"
+        minimum-number-of-calls: "${SCAFFOLD_MIN_NUMBER_CALLS:5}"
+        wait-duration-in-open-state: "${SCAFFOLD_WAIT_DURATION_OPEN_STATE:25s}"
+        max-wait-duration-in-half-open-state: "${SCAFFOLD_MAX_WAIT_DURATION_HALF_OPEN_STATE:10s}"
+        permitted-number-of-calls-in-half-open-state: "${SCAFFOLD_PERMITTED_CALLS_HALF_OPEN_STATE:3}"
+        automatic-transition-from-open-to-half-open-enabled: "${SCAFFOLD_AUTO_TRANS_OPEN_TO_HALF_OPEN_STATE:false}"
+        record-exceptions: "co.com.bancolombia.model.exception.TechnicalException"
+        ignore-exceptions: "co.com.bancolombia.model.exception.BusinessException"

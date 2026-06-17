@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <!-- 
+    Plain text console appender for development and human-readable logs.
+    Uses traditional text format with timestamp, log level, thread name, logger name, and message.
+    -->
+    <appender name="default" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} %-5p --- [%15.15t] %-30.30logger{39} :  %m%n</pattern>
+        </encoder>
+    </appender>
+
+    <!-- 
+    JSON console appender for production and machine-parseable logs.
+    Uses Logstash Logback Encoder to generate structured JSON output with custom fields and data masking.
+    -->
+    <appender name="jsonConsoleAppender" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+            <!-- Custom fields added to all JSON log entries for application identification -->
+            <customFields>{"application":"franchise-api"}</customFields>
+
+            <!-- Data masking configuration for sensitive fields -->
+            <jsonGeneratorDecorator class="net.logstash.logback.mask.MaskingJsonGeneratorDecorator">
+                <defaultMask>**********</defaultMask>
+                <path>password</path>
+            </jsonGeneratorDecorator>
+        </encoder>
+    </appender>
+
+    <!-- Root logger configuration with INFO level and both appenders enabled -->
+    <root level="INFO">
+        <appender-ref ref="default"/>
+        <appender-ref ref="jsonConsoleAppender"/>
+    </root>
+</configuration>
